@@ -47,7 +47,7 @@ jobs:
       # Public values — they end up in the browser bundle anyway.
       NEXT_PUBLIC_API_URL: https://api.reeltime.fun
       NEXT_PUBLIC_APP_URL: https://www.reeltime.fun
-      NEXT_PUBLIC_R2_PUBLIC_URL: https://pub-4a89afeb70a742338b4ea1c0cdffc06c.r2.dev
+      NEXT_PUBLIC_R2_PUBLIC_URL: https://cdn.reeltime.fun
       NEXT_PUBLIC_GOOGLE_CLIENT_ID: 377818572638-0pcok515390da7qdun9b7644irmg9akm.apps.googleusercontent.com
     steps:
       - uses: actions/checkout@v4

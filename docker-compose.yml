@@ -2,8 +2,12 @@
 # CI builds the image and ships it here (.github/workflows/ci.yml) — the VM
 # never runs `next build`, which needs more memory than it can spare next to
 # the API. Cloudflare Tunnel `reeltime-web` carries the traffic, so nothing is
-# exposed on the host. VM-only files next to this one: `.env` (ALERT_RELAY_*)
-# and `cloudflared/` (config.yml + tunnel credentials).
+# exposed on the host.
+#
+# VM-only files next to this one:
+#   .env (ALERT_RELAY_*)
+#   cloudflared/tunnel.token  (token for reeltime-web on Reeltimemediacambodia
+#                             Cloudflare account; chmod 400, owner uid 65532)
 services:
   web:
     image: movie-client:latest
@@ -21,7 +25,8 @@ services:
 
   tunnel:
     image: cloudflare/cloudflared:2026.10.3
-    command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
+    # Remotely-managed tunnel (ingress lives in Cloudflare Zero Trust).
+    command: tunnel --no-autoupdate run --token-file /etc/cloudflared/tunnel.token
     volumes:
       - ./cloudflared:/etc/cloudflared:ro
     depends_on:
