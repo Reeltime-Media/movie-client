@@ -8,6 +8,9 @@ import { getToken, saveToken } from "@/lib/auth/token";
 
 type FetchOptions = Omit<RequestInit, "body"> & { body?: unknown };
 
+/** Platform sent on catalog/playback requests (query or X-Client-Platform). */
+export const CLIENT_PLATFORM = "web" as const;
+
 let refreshing: Promise<boolean> | null = null;
 
 /** Swap a token the API rejected for a new one, so a login never times out.
@@ -51,6 +54,7 @@ export async function apiFetch<T>(
   const send = (token: string | null) => {
     const headers: Record<string, string> = {
       ...(extraHeaders as Record<string, string>),
+      "X-Client-Platform": CLIENT_PLATFORM,
     };
     if (token) headers["Authorization"] = `Bearer ${token}`;
     if (body !== undefined) headers["Content-Type"] = "application/json";
