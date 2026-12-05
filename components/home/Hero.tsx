@@ -127,7 +127,7 @@ export function Hero({
   return (
     // Banners are ultrawide (~1920x788 / 12:5). Match that ratio so object-cover
     // keeps the full width of the artwork instead of clipping the sides.
-    <section className="hero-featured relative mx-4 mt-4 aspect-[12/5] shrink-0 overflow-hidden rounded-md bg-black sm:mx-6 sm:mt-6 md:mx-8">
+    <section className="hero-featured relative mx-4 mt-4 aspect-[12/5] shrink-0 overflow-hidden bg-black sm:mx-6 sm:mt-6 md:mx-8">
       {hasBannerBackground ? (
         slides.map((s, i) => (
           <div

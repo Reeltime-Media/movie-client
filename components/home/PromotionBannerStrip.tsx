@@ -39,7 +39,7 @@ export function PromotionBannerStrip({ banners }: { banners: PromotionBannerRead
   const hasImageBackground = banners.some((banner) => Boolean(posterUrl(banner.image_key)));
 
   return (
-    <section className="hero-featured relative mx-4 mt-4 aspect-[12/5] shrink-0 overflow-hidden rounded-md bg-black sm:mx-6 sm:mt-6 md:mx-8">
+    <section className="hero-featured relative mx-4 mt-4 aspect-[12/5] shrink-0 overflow-hidden bg-black sm:mx-6 sm:mt-6 md:mx-8">
       {hasImageBackground ? (
         banners.map((banner, i) => {
           const imageSrc = posterUrl(banner.image_key);

@@ -1,11 +1,11 @@
 "use client";
 
-import { Check, Star } from "lucide-react";
 import type { CSSProperties } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { CheckoutSpinner } from "@/components/pay/CheckoutSpinner";
 import { PageShell } from "@/components/layout/PageShell";
+import { PricingPlanCard } from "@/components/pay/PricingPlanCard";
 import { SeriesPickerModal } from "@/components/pay/SeriesPickerModal";
 import { SeriesUnlockCheckoutModal, SubscriptionCheckoutModal } from "@/components/pay/CheckoutModals";
 import { useI18n } from "@/components/providers/LocaleProvider";
@@ -21,64 +21,8 @@ import {
   type PlanTier,
 } from "@/lib/pricing-tiers";
 import { pageTitleClassName } from "@/lib/ui/page-title";
-import { cardClassName, cardHighlightClassName, primaryButtonClassName } from "@/lib/ui/surfaces";
 
 const MINI_TIER_KEY = "mini";
-
-const secondaryPlanButtonClassName =
-  "inline-flex w-full cursor-pointer items-center justify-center rounded-lg bg-border-hover px-4 py-3.5 text-[14px] font-bold text-text transition-colors duration-200 hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
-
-function PlanCard({
-  plan,
-  delayMs,
-  onChoose,
-}: {
-  plan: PlanTier;
-  delayMs: number;
-  onChoose: (plan: PlanTier) => void;
-}) {
-  const { t } = useI18n();
-
-  return (
-    <article
-      className={[
-        "rt-page-fade-up relative flex flex-col p-5 transition-colors duration-200 md:p-6",
-        plan.recommended ? cardHighlightClassName : cardClassName,
-      ].join(" ")}
-      style={{ "--rt-enter-delay": `${delayMs}ms` } as CSSProperties}
-    >
-      {plan.recommended ? (
-        <span className="absolute -top-3 right-4 inline-flex items-center gap-1 rounded-full bg-brand px-2.5 py-1 text-[10px] font-bold text-white">
-          <Star size={11} className="fill-current" aria-hidden />
-          {t("pricingRecommended")}
-        </span>
-      ) : null}
-
-      <div className="mb-3 text-[15px] font-semibold text-text-muted">{t(plan.nameKey)}</div>
-
-      <div className="mb-4 text-[28px] font-extrabold tracking-[-0.02em] text-brand md:text-[32px]">
-        ${plan.price}
-      </div>
-
-      <ul className="mb-6 flex-1 space-y-2">
-        {plan.bulletKeys.map((bulletKey) => (
-          <li key={bulletKey} className="flex items-start gap-2 text-[12px] text-text-muted">
-            <Check size={13} className="mt-0.5 shrink-0" aria-hidden />
-            {t(bulletKey)}
-          </li>
-        ))}
-      </ul>
-
-      <button
-        type="button"
-        onClick={() => onChoose(plan)}
-        className={plan.recommended ? primaryButtonClassName : secondaryPlanButtonClassName}
-      >
-        {t(plan.ctaKey)}
-      </button>
-    </article>
-  );
-}
 
 function PricingPageInner() {
   const { t } = useI18n();
@@ -193,7 +137,7 @@ function PricingPageInner() {
 
         <div className="mx-auto mt-10 grid max-w-xl grid-cols-1 gap-4 sm:grid-cols-2">
           {UNLOCK_TIERS.map((plan, index) => (
-            <PlanCard
+            <PricingPlanCard
               key={plan.key}
               plan={displayTier(plan)}
               delayMs={80 + index * 60}
@@ -204,7 +148,7 @@ function PricingPageInner() {
 
         <div className="mx-auto mt-4 grid max-w-3xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {SUBSCRIPTION_TIERS.map((plan, index) => (
-            <PlanCard
+            <PricingPlanCard
               key={plan.key}
               plan={displayTier(plan)}
               delayMs={200 + index * 60}

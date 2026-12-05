@@ -364,7 +364,7 @@ function FlipPosterCard(props: PosterCardProps) {
             onClick={() => setActiveFlipId(null)}
             aria-hidden={!flipped}
             className={[
-              "rt-flip-face rt-flip-face-back flex cursor-pointer flex-col justify-between gap-2 overflow-hidden border border-border bg-surface p-2.5 sm:p-3",
+              "rt-flip-face rt-flip-face-back flex cursor-pointer flex-col justify-between gap-2 overflow-hidden bg-surface p-2.5 sm:p-3",
               flipped ? "" : "pointer-events-none",
             ].join(" ")}
           >

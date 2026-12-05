@@ -21,6 +21,8 @@ type CinematicDecorProps = {
   viewportBleed?: boolean;
   /** Horizontal alignment of hero copy. Default keeps left-aligned catalog heroes. */
   contentAlign?: "start" | "center";
+  /** Override default inner padding when matching compact catalog headers. */
+  contentPaddingClass?: string;
   children: ReactNode;
 };
 
@@ -34,6 +36,7 @@ export function CinematicDecor({
   showBrandGlow = false,
   viewportBleed = false,
   contentAlign = "start",
+  contentPaddingClass = "px-6 py-8 md:px-8 md:pb-10 md:pt-14",
   children,
 }: CinematicDecorProps) {
   const bleed = viewportBleed
@@ -79,7 +82,8 @@ export function CinematicDecor({
       />
       <div
         className={[
-          "relative z-1 flex min-h-[inherit] flex-col px-6 py-8 md:px-8 md:pb-10 md:pt-14",
+          "relative z-1 flex min-h-[inherit] flex-col",
+          contentPaddingClass,
           centered
             ? "items-center justify-center text-center"
             : "justify-end",

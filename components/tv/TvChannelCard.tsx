@@ -41,6 +41,13 @@ export function TvChannelCard({
   const isLive = channel.status === "live";
   const logoSrc = posterUrl(channel.logo_key);
   const locked = !channel.is_free && !isEntitled;
+  const subtitle = isSelected
+    ? t("tvNowPlaying")
+    : channel.is_free
+      ? null
+      : locked
+        ? t("tvSubscriptionRequired")
+        : t("tvSubscribed");
 
   return (
     <div className="min-w-0">
@@ -51,10 +58,12 @@ export function TvChannelCard({
         aria-label={channel.name}
         onClick={() => onSelect(channel)}
         className={[
-          "rt-card-hover group relative block aspect-video w-full overflow-hidden rounded-md border bg-surface-elevated transition-colors",
-          isSelected ? "border-brand ring-1 ring-brand/40" : "border-border hover:border-border-hover",
+          "rt-card-hover group relative block aspect-video w-full overflow-hidden bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+          isSelected ? "ring-2 ring-inset ring-brand" : "",
           isLive ? "cursor-pointer" : "cursor-not-allowed opacity-50",
-        ].join(" ")}
+        ]
+          .filter(Boolean)
+          .join(" ")}
       >
         {logoSrc ? (
           <CdnImage
@@ -140,15 +149,9 @@ export function TvChannelCard({
       </button>
 
       <p className="mt-2 truncate text-[13px] font-semibold text-text">{channel.name}</p>
-      <p className="mt-0.5 text-[11px] font-medium text-text-muted">
-        {isSelected
-          ? t("tvNowPlaying")
-          : channel.is_free
-            ? t("tvFree")
-            : locked
-              ? t("tvSubscriptionRequired")
-              : t("tvSubscribed")}
-      </p>
+      {subtitle ? (
+        <p className="mt-0.5 text-[11px] font-medium text-text-muted">{subtitle}</p>
+      ) : null}
     </div>
   );
 }

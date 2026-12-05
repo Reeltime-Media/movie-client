@@ -315,7 +315,8 @@ export function TvView({ channels }: { channels: TvChannelRead[] }) {
           showBrandGlow
           viewportBleed
           contentAlign="center"
-          minHeightClass="min-h-[280px] sm:min-h-[320px] md:min-h-[360px]"
+          minHeightClass="min-h-36 sm:min-h-48 md:min-h-60"
+          contentPaddingClass="px-4 py-5 sm:px-6 sm:py-7 md:px-8 md:pb-10"
         >
           <h1
             className={["rt-page-fade-up max-w-[20ch]", pageTitleOnHeroClassName].join(" ")}
@@ -326,7 +327,7 @@ export function TvView({ channels }: { channels: TvChannelRead[] }) {
 
           {channels.length > 0 ? (
             <div
-              className="rt-page-fade-up mt-5 flex flex-wrap items-center justify-center gap-2"
+              className="rt-page-fade-up mt-3 flex flex-wrap items-center justify-center gap-2 sm:mt-4"
               style={{ "--rt-enter-delay": "200ms" } as CSSProperties}
             >
               {firstFreeLive ? (

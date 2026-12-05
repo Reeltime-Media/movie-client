@@ -294,7 +294,7 @@ export function MyLibraryView({ catalogMovies, catalogSeries }: MyLibraryViewPro
   const shortId = user ? user.id.replace(/-/g, "").slice(-8).toUpperCase() : "";
 
   return (
-    <PageShell wide>
+    <PageShell fullWidth>
       {/* Error banner */}
       {loadError ? (
         <div className="mx-6 mt-4 rounded-md border border-warning/30 bg-warning/10 px-4 py-3 text-[13px] text-warning md:mx-8">

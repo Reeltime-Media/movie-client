@@ -260,7 +260,7 @@ export function WatchSeriesClient({
                 <div id="details" className="mt-5 flex items-start gap-5 sm:gap-6">
                   {series.poster_key ? (
                     <div
-                      className="relative aspect-2/3 w-[120px] shrink-0 overflow-hidden rounded-md border border-border sm:w-[140px] md:w-[160px]"
+                      className="relative aspect-2/3 w-[120px] shrink-0 overflow-hidden sm:w-[140px] md:w-[160px]"
                       style={{ viewTransitionName: `poster-${series.id}` }}
                     >
                       <CdnImage

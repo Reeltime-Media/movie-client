@@ -108,7 +108,7 @@ export function SeriesPickerModal({ onSelect, onClose }: SeriesPickerModalProps)
                     onClick={() => onSelect(s)}
                     className="group cursor-pointer text-left"
                   >
-                    <div className="relative aspect-[2/3] overflow-hidden rounded-md border border-border bg-surface-elevated transition-colors group-hover:border-border-hover">
+                    <div className="relative aspect-[2/3] overflow-hidden bg-surface-elevated">
                       {image ? (
                         <CdnImage
                           src={image}

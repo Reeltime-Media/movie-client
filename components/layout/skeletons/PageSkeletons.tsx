@@ -61,7 +61,7 @@ export function TvPageSkeleton() {
   return (
     <PageShell fullWidth>
       {/* Hero band */}
-      <div className="relative rt-full-bleed shrink-0 overflow-hidden border-b border-border min-h-[220px] bg-surface sm:min-h-[260px] md:min-h-[300px]" />
+      <div className="relative rt-full-bleed shrink-0 overflow-hidden border-b border-border min-h-36 bg-surface sm:min-h-48 md:min-h-60" />
 
       {/* Channel grid */}
       <div className="px-4 py-6 sm:px-6 md:px-8">

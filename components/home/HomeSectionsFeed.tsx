@@ -173,7 +173,6 @@ export function HomeSectionsFeed({
       if (channels.length === 0) continue;
       nodes.push(
         <ScrollReveal key={section.id} as="section" className="pt-8 pb-6">
-          <SectionHeader title={title} />
           <TvChannelRail channels={channels} isEntitled={isEntitled} />
         </ScrollReveal>,
       );
