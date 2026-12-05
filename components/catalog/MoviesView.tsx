@@ -232,9 +232,14 @@ export function MoviesView({
     <PageShell fullWidth>
       <div
         className="relative rt-full-bleed shrink-0 overflow-hidden border-b border-border min-h-36 sm:min-h-48 md:min-h-60"
-        style={{ backgroundImage: "url('/asset/moviebackground_header.png')", backgroundSize: "cover", backgroundPosition: "center" }}
+        style={{
+          backgroundImage: "url('/asset/movies-hero.jpg?v=2')",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+        }}
       >
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-black/55 to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-black/80 via-black/35 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-black/70 to-transparent" />
         <div className="relative z-1 flex min-h-[inherit] flex-col justify-end px-4 py-5 sm:px-6 sm:py-7 md:px-8 md:pb-10">
           <h1
             className={["rt-page-fade-up max-w-[18ch]", pageTitleOnHeroClassName].join(" ")}

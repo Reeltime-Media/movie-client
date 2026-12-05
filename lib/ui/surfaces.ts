@@ -11,6 +11,3 @@ export const primaryButtonClassName =
 
 export const secondaryButtonClassName =
   "inline-flex cursor-pointer items-center justify-center rounded-lg border border-border bg-surface px-4 py-2.5 text-[13px] font-semibold text-text transition-colors duration-200 hover:border-border-hover hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
-
-export const kickerBadgeClassName =
-  "inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/35 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white/90 backdrop-blur-sm";

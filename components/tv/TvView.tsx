@@ -28,7 +28,7 @@ import { isAdminUser } from "@/lib/auth/is-admin";
 import { loginPathWithNext } from "@/lib/auth-redirect";
 import { marketingImages } from "@/lib/marketing-images";
 import { swallow } from "@/lib/log";
-import { kickerBadgeClassName } from "@/lib/ui/surfaces";
+import { pageTitleOnHeroClassName } from "@/lib/ui/page-title";
 
 const importWatchPlayer = () => import("@/components/watch/WatchPlayer");
 
@@ -99,11 +99,11 @@ function StatusBand({
   return (
     <section
       id="tv-player"
-      className="rt-page-fade-up scroll-mt-16 border-b border-border"
+      className="rt-page-fade-up scroll-mt-20 border-b border-border"
     >
       <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 md:px-8">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="truncate text-[14px] font-bold text-text">{channel.name}</span>
+          <h1 className="truncate text-[14px] font-bold text-text">{channel.name}</h1>
           {channel.status === "live" ? <LiveBadge label={t("tvLive")} /> : null}
         </div>
         <button
@@ -308,39 +308,27 @@ export function TvView({ channels }: { channels: TvChannelRead[] }) {
 
   return (
     <PageShell fullWidth>
-      <CinematicDecor
-        imageSrc={marketingImages.liveTvHero}
-        imageDescription="A glowing media wall of video thumbnails in a dark theater"
-        showBrandGlow
-        viewportBleed
-        contentAlign="center"
-        minHeightClass="min-h-[280px] sm:min-h-[320px] md:min-h-[360px]"
-      >
-        <span
-          className={["rt-page-fade-up mb-3 w-fit", kickerBadgeClassName].join(" ")}
-          style={{ "--rt-enter-delay": "40ms" } as CSSProperties}
+      {selection.status === "idle" ? (
+        <CinematicDecor
+          imageSrc={marketingImages.liveTvHero}
+          imageDescription="A glowing media wall of video thumbnails in a dark theater"
+          showBrandGlow
+          viewportBleed
+          contentAlign="center"
+          minHeightClass="min-h-[280px] sm:min-h-[320px] md:min-h-[360px]"
         >
-          {t("tvBadge")}
-        </span>
-        <h1
-          className="rt-page-fade-up max-w-[20ch] text-balance text-[28px] font-extrabold tracking-[-0.02em] text-brand md:text-[32px]"
-          style={{ "--rt-enter-delay": "80ms" } as CSSProperties}
-        >
-          {t("tvHeroTitle")}
-        </h1>
-        <p
-          className="rt-page-fade-up mx-auto mt-2 max-w-lg text-[13px] leading-relaxed text-white/70"
-          style={{ "--rt-enter-delay": "140ms" } as CSSProperties}
-        >
-          {t("tvHeroDesc")}
-        </p>
-
-        {channels.length > 0 ? (
-          <div
-            className="rt-page-fade-up mt-5 flex flex-col items-center gap-4"
-            style={{ "--rt-enter-delay": "200ms" } as CSSProperties}
+          <h1
+            className={["rt-page-fade-up max-w-[20ch]", pageTitleOnHeroClassName].join(" ")}
+            style={{ "--rt-enter-delay": "80ms" } as CSSProperties}
           >
-            <div className="flex flex-wrap items-center justify-center gap-2">
+            {t("tvHeroTitle")}
+          </h1>
+
+          {channels.length > 0 ? (
+            <div
+              className="rt-page-fade-up mt-5 flex flex-wrap items-center justify-center gap-2"
+              style={{ "--rt-enter-delay": "200ms" } as CSSProperties}
+            >
               {firstFreeLive ? (
                 <button
                   type="button"
@@ -359,20 +347,9 @@ export function TvView({ channels }: { channels: TvChannelRead[] }) {
                 {t("tvHeroBrowse")}
               </button>
             </div>
-
-            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[12px] font-medium text-white/65">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand" aria-hidden />
-                {t("tvHeroLiveCount").replace("{count}", String(liveCount))}
-              </span>
-              <span className="text-white/25" aria-hidden>
-                ·
-              </span>
-              <span>{t("tvHeroFreeCount").replace("{count}", String(freeCount))}</span>
-            </div>
-          </div>
-        ) : null}
-      </CinematicDecor>
+          ) : null}
+        </CinematicDecor>
+      ) : null}
 
       {selection.status !== "idle" ? (
         <StatusBand selection={selection} onClose={closeBand} onRetry={selectChannel} />

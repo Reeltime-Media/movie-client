@@ -1,7 +1,7 @@
 "use client";
 "use no memo";
 
-import { Play, Star, X } from "lucide-react";
+import { Lock, Mic, Play, Star, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
@@ -65,6 +65,8 @@ function PosterFace({
   subtitle,
   entitlement,
   progressPct,
+  locked = false,
+  fallbackIcon,
   fill = false,
 }: PosterCardProps & { fill?: boolean }) {
   return (
@@ -85,6 +87,10 @@ function PosterFace({
           priority={imagePriority}
           loading={imagePriority ? "eager" : "lazy"}
         />
+      ) : fallbackIcon === "mic" ? (
+        <div className="absolute inset-0 grid place-items-center text-white/55" aria-hidden="true">
+          <Mic size={30} />
+        </div>
       ) : null}
 
       {/* Play overlay — skip for Coming Soon (no watch CTA). */}
@@ -130,10 +136,17 @@ function PosterFace({
         ) : null}
       </div>
 
-      {/* HD badge — top right */}
+      {/* HD or lock badge — top right */}
       {badge.kind === "hd" ? (
         <div className="absolute right-2 top-2 z-[10] rounded-sm bg-black/60 px-1.5 py-0.5 text-[9px] font-bold tracking-[0.08em] text-white">
           {badge.label}
+        </div>
+      ) : locked ? (
+        <div
+          className="absolute right-2 top-2 z-[10] rounded-sm bg-black/60 p-1 text-white"
+          aria-hidden="true"
+        >
+          <Lock size={11} />
         </div>
       ) : null}
 
@@ -157,10 +170,11 @@ function PosterFace({
   );
 }
 
-function TitleBelow({ titleBelow, titleKm, year, entitlement, rating }: PosterCardProps) {
+function TitleBelow({ titleBelow, titleKm, year, metaText, entitlement, rating }: PosterCardProps) {
   const km = kmTitle(titleKm);
   const titleClass =
     "truncate text-[15px] font-semibold leading-snug text-text group-hover:text-text/90";
+  const subline = metaText ?? (year ? String(year) : null);
   return (
     <div className="mt-2 flex min-w-0 items-start justify-between gap-2">
       <div className="min-w-0 flex-1">
@@ -178,10 +192,10 @@ function TitleBelow({ titleBelow, titleKm, year, entitlement, rating }: PosterCa
             {titleBelow}
           </p>
         )}
-        {year ? (
-          <p className="mt-0.5 text-[11px] font-medium text-text-muted">{year}</p>
+        {subline ? (
+          <p className="mt-0.5 truncate text-[11px] font-medium text-text-muted">{subline}</p>
         ) : entitlement?.kind === "subscribed" ? (
-          <p className="mt-0.5 text-[11px] font-semibold text-success">{entitlement.value}</p>
+          <p className="mt-0.5 truncate text-[11px] font-semibold text-success">{entitlement.value}</p>
         ) : null}
       </div>
       {rating ? (
@@ -246,10 +260,25 @@ function TrailerModal({
   );
 }
 
-/** Classic card — whole poster is a link (series and other non-flip uses). */
+/** Classic card — whole poster is a link (series/short-movies) or button (podcasts). */
 function FlatPosterCard(props: PosterCardProps) {
-  const { titleBelow, titleKm, watchHref = "#", year } = props;
+  const { titleBelow, titleKm, watchHref = "#", year, onSelect } = props;
   const label = cardAriaLabel(titleKm, titleBelow, year);
+
+  if (onSelect) {
+    return (
+      <button
+        type="button"
+        onClick={onSelect}
+        aria-label={label}
+        suppressHydrationWarning
+        className="group block w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+      >
+        <PosterFace {...props} />
+        <TitleBelow {...props} />
+      </button>
+    );
+  }
 
   return (
     <Link

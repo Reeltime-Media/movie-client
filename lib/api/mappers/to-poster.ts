@@ -1,4 +1,5 @@
 import { movieCardHref } from "@/lib/movie-routes";
+import { podcastHeadline, podcastListenHref } from "@/lib/podcast-access";
 import type { PosterCardProps } from "@/types/poster-card";
 import { posterThumbUrl, posterUrl } from "../core/config";
 import {
@@ -126,5 +127,63 @@ export function seriesToPoster(
     watchHref,
     year: series.release_year,
     rating: series.rating,
+  };
+}
+
+export type PodcastPosterOptions = {
+  isEntitled?: boolean;
+  subscribedLabel?: string;
+  onSelect?: () => void;
+};
+
+/**
+ * Maps a podcast episode to the shared poster-card shape so `/podcasts` matches `/movies`.
+ * Entitled episodes link straight to `/podcasts/[slug]`; locked ones keep `onSelect`
+ * so clicking opens the no-access pop-up instead of navigating.
+ */
+export function podcastToPoster(
+  podcast: ContentListItemRead,
+  index = 0,
+  options: PodcastPosterOptions = {},
+): PosterCardProps {
+  const { gradient, accent } = pick(index);
+  const {
+    isEntitled = false,
+    subscribedLabel = "Subscribed",
+    onSelect,
+  } = options;
+  const locked = !podcast.is_free && !isEntitled;
+  const headline = podcastHeadline(podcast);
+  const hasSeparateKm = Boolean(headline.eyebrow && podcast.title_km?.trim());
+  const titleKm = hasSeparateKm ? headline.title : null;
+  const titleBelow = hasSeparateKm && headline.eyebrow ? headline.eyebrow : headline.title;
+  const metaParts = [
+    podcast.runtime?.trim() || null,
+    podcast.release_year ? String(podcast.release_year) : null,
+  ].filter(Boolean);
+
+  return {
+    contentId: podcast.id,
+    imageSrc:
+      posterThumbUrl(podcast.poster_key, 400, podcast.updated_at) ??
+      posterUrl(podcast.poster_key, podcast.updated_at),
+    imageAlt: "",
+    posterTitle: podcast.title.toUpperCase(),
+    titleBelow,
+    titleKm,
+    posterGradient: gradient,
+    accentColor: accent,
+    badge: podcast.is_free ? { kind: "free", label: "FREE" } : { kind: "none" },
+    entitlement:
+      !podcast.is_free && isEntitled
+        ? { kind: "subscribed", value: subscribedLabel }
+        : { kind: "none" },
+    watchHref: !locked ? podcastListenHref(podcast.slug) : undefined,
+    year: podcast.release_year,
+    metaText: metaParts.length > 0 ? metaParts.join(" · ") : null,
+    rating: podcast.rating,
+    onSelect: locked ? onSelect : undefined,
+    locked,
+    fallbackIcon: "mic",
   };
 }

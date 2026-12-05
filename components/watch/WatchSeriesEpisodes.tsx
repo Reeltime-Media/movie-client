@@ -1,13 +1,14 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { Lock, Play } from "lucide-react";
 import Link from "next/link";
-import { Lock } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { SeriesUnlockCheckoutModal } from "@/components/pay/CheckoutModals";
 import { useI18n } from "@/components/providers/LocaleProvider";
 import type { SeasonRead } from "@/lib/api/types";
 import { contentIdsMatch, findEpisodeByContentId } from "@/lib/watch/series-progress";
+
+const RANGE_SIZE = 40;
 
 export function WatchSeriesEpisodes({
   seriesSlug,
@@ -38,9 +39,9 @@ export function WatchSeriesEpisodes({
   loggedIn?: boolean;
   className?: string;
 }) {
-  const router = useRouter();
   const { t } = useI18n();
   const [checkoutEpisode, setCheckoutEpisode] = useState<number | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const seasonData = seasons.find((s) => s.season_number === activeSeason);
   const episodes = useMemo(
@@ -55,11 +56,53 @@ export function WatchSeriesEpisodes({
   const activePosition = activeIndex >= 0 ? activeIndex + 1 : activeEpisode;
   const totalEpisodes = episodes.length;
 
+  const defaultRangeIndex =
+    activeIndex >= 0 ? Math.floor(activeIndex / RANGE_SIZE) : 0;
+  const [selectedRange, setSelectedRange] = useState<{
+    season: number;
+    episode: number;
+    index: number;
+  }>({
+    season: activeSeason,
+    episode: activeEpisode,
+    index: defaultRangeIndex,
+  });
+
+  const activeRangeIndex =
+    selectedRange.season === activeSeason && selectedRange.episode === activeEpisode
+      ? selectedRange.index
+      : defaultRangeIndex;
+
+  const ranges = useMemo(() => {
+    const out: Array<{ start: number; end: number; label: string }> = [];
+    for (let i = 0; i < totalEpisodes; i += RANGE_SIZE) {
+      const start = i;
+      const end = Math.min(i + RANGE_SIZE, totalEpisodes);
+      const firstEp = episodes[start]?.episode_number ?? start + 1;
+      const lastEp = episodes[end - 1]?.episode_number ?? end;
+      out.push({ start, end, label: `${firstEp}–${lastEp}` });
+    }
+    return out;
+  }, [episodes, totalEpisodes]);
+
+  // Keep the active tile centered inside its scroll box without scrolling the page.
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+    const activeEl = container.querySelector<HTMLElement>("[data-active-ep='1']");
+    if (!activeEl) return;
+    const targetTop =
+      activeEl.offsetTop - container.clientHeight / 2 + activeEl.clientHeight / 2;
+    container.scrollTop = Math.max(0, targetTop);
+  }, [activeSeason, activeEpisode, activeRangeIndex]);
+
   if (seasons.length === 0) return null;
 
-  function handleLockedEpisodeClick(epNum: number) {
-    setCheckoutEpisode(epNum);
-  }
+  const safeRangeIndex = Math.min(activeRangeIndex, Math.max(0, ranges.length - 1));
+  const currentRange = ranges[safeRangeIndex];
+  const visibleEpisodes = currentRange
+    ? episodes.slice(currentRange.start, currentRange.end)
+    : episodes;
 
   const headerLabel = t("watchEpisodesProgress")
     .replace("{current}", String(activePosition))
@@ -68,62 +111,113 @@ export function WatchSeriesEpisodes({
   const lastWatchedLocation = lastWatchedEpisodeId
     ? findEpisodeByContentId(seasons, lastWatchedEpisodeId)
     : null;
-  const lastWatchedInOtherSeason =
-    lastWatchedLocation != null && lastWatchedLocation.seasonNumber !== activeSeason;
-
-  const hasAnyTrackedProgress =
-    lastWatchedEpisodeId != null ||
-    (episodeWatchProgress != null && episodeWatchProgress.size > 0);
+  const showResumeBanner =
+    lastWatchedLocation != null &&
+    (lastWatchedLocation.seasonNumber !== activeSeason ||
+      lastWatchedLocation.episodeNumber !== activeEpisode);
+  const hasLastWatchedInCurrentSeason =
+    lastWatchedLocation != null && lastWatchedLocation.seasonNumber === activeSeason;
 
   return (
-    <div className={["flex flex-col", className].filter(Boolean).join(" ")}>
+    <div className={["flex flex-col gap-2.5", className].filter(Boolean).join(" ")}>
       {seasons.length > 1 ? (
-        <div className="mb-2 flex flex-wrap gap-1.5">
+        <nav aria-label={t("watchSeasonLabel")} className="flex flex-wrap gap-1.5">
           {seasons.map((s) => {
             const selected = s.season_number === activeSeason;
             return (
-              <button
+              <Link
                 key={s.season_number}
-                type="button"
-                onClick={() => router.push(`/watch/series/${seriesSlug}/${s.season_number}/1`)}
+                href={`/watch/series/${seriesSlug}/${s.season_number}/1`}
+                aria-current={selected ? "page" : undefined}
                 className={[
-                  "rounded-md px-2.5 py-1 text-[11px] font-bold transition-colors",
+                  "inline-flex min-h-8 items-center rounded-[4px] px-3 py-1 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
                   selected
                     ? "bg-brand text-white"
                     : "border border-border bg-surface text-text-muted hover:border-border-hover hover:text-text",
                 ].join(" ")}
               >
                 {t("watchSeasonLabel")} {s.season_number}
-              </button>
+              </Link>
             );
           })}
-        </div>
+        </nav>
       ) : null}
 
-      {lastWatchedInOtherSeason && lastWatchedLocation ? (
+      {showResumeBanner && lastWatchedLocation ? (
         <Link
           href={`/watch/series/${seriesSlug}/${lastWatchedLocation.seasonNumber}/${lastWatchedLocation.episodeNumber}`}
-          className="mb-2 block rounded-md border border-success/40 bg-success/10 px-3 py-2 text-[12px] font-semibold text-success transition-colors hover:bg-success/15"
+          className="group flex items-center justify-between gap-2 rounded-[4px] border border-success/35 bg-success/10 px-3.5 py-2.5 text-xs font-semibold text-text transition-colors hover:border-success/60 hover:bg-success/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-success"
         >
-          {t("watchEpisodeContinueAt")
-            .replace("{season}", String(lastWatchedLocation.seasonNumber))
-            .replace("{episode}", String(lastWatchedLocation.episodeNumber))}
+          <span className="flex min-w-0 items-center gap-2">
+            <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-success text-white">
+              <Play size={10} className="ml-0.5 fill-white" aria-hidden />
+            </span>
+            <span className="truncate">
+              {t("watchEpisodeContinueAt")
+                .replace("{season}", String(lastWatchedLocation.seasonNumber))
+                .replace("{episode}", String(lastWatchedLocation.episodeNumber))}
+            </span>
+          </span>
+          <span className="shrink-0 text-[0.6875rem] font-semibold text-success">
+            {t("watchEpisodeLastWatchedShort")}
+          </span>
         </Link>
       ) : null}
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-border bg-surface">
-        <div className="border-b border-border bg-surface-elevated px-3 py-2.5">
-          <p className="text-[13px] font-bold text-text">{headerLabel}</p>
-          {totalEpisodes > 0 ? (
-            <p className="mt-0.5 text-[11px] font-semibold text-brand">
-              1–{totalEpisodes}
-            </p>
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-border/90 bg-surface">
+        {/* Clean seamless header */}
+        <div className="flex flex-col gap-2.5 border-b border-border/60 px-4 pb-3 pt-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="h-4 w-1 shrink-0 rounded-full bg-brand" aria-hidden />
+              <p className="truncate text-[0.8125rem] font-bold tracking-tight text-text tabular-nums">
+                {headerLabel}
+              </p>
+            </div>
+            {ranges.length === 1 && currentRange ? (
+              <span className="shrink-0 rounded-[3px] border border-border bg-surface-elevated/70 px-2 py-0.5 text-[0.6875rem] font-semibold text-text-muted tabular-nums">
+                {currentRange.label}
+              </span>
+            ) : null}
+          </div>
+
+          {ranges.length > 1 ? (
+            <div className="flex flex-wrap gap-1.5">
+              {ranges.map((range, idx) => {
+                const selected = idx === safeRangeIndex;
+                return (
+                  <button
+                    key={range.label}
+                    type="button"
+                    onClick={() =>
+                      setSelectedRange({
+                        season: activeSeason,
+                        episode: activeEpisode,
+                        index: idx,
+                      })
+                    }
+                    className={[
+                      "cursor-pointer rounded-[3px] px-2.5 py-1 text-[0.6875rem] font-bold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-brand",
+                      selected
+                        ? "bg-brand text-white"
+                        : "border border-border bg-surface-elevated/60 text-text-muted hover:border-border-hover hover:text-text",
+                    ].join(" ")}
+                  >
+                    {range.label}
+                  </button>
+                );
+              })}
+            </div>
           ) : null}
         </div>
 
-        <div className="max-h-[min(70vh,520px)] overflow-y-auto p-3">
-          <div className="grid grid-cols-5 gap-2">
-            {episodes.map((ep) => {
+        {/* 5-column episode grid */}
+        <div
+          ref={scrollContainerRef}
+          className="max-h-[min(68vh,500px)] overflow-y-auto p-4"
+        >
+          <div className="grid grid-cols-5 gap-2.5">
+            {visibleEpisodes.map((ep) => {
               const epNum = ep.episode_number ?? 0;
               const isActive = epNum === activeEpisode;
               const isLastWatched =
@@ -131,59 +225,73 @@ export function WatchSeriesEpisodes({
               const isFree = ep.is_free === true;
               const canWatch = isFree || hasSubscription || isAdmin;
               const watchedFraction = episodeWatchProgress?.get(ep.id) ?? 0;
+              const isCompleted = watchedFraction >= 0.95;
 
               const cellClass = [
-                "relative flex aspect-square cursor-pointer items-center justify-center rounded-md border text-[13px] font-bold transition-colors",
-                isActive && isLastWatched
-                  ? "border-brand bg-brand text-white ring-2 ring-success ring-offset-1 ring-offset-surface"
-                  : isActive
-                    ? "border-brand bg-brand text-white"
-                    : isLastWatched
-                      ? "border-success bg-surface-elevated text-text ring-2 ring-success/70 ring-offset-1 ring-offset-surface"
-                      : canWatch
-                      ? "border-border bg-surface-elevated text-text hover:border-border-hover"
-                      : "border-border bg-surface-elevated text-text-muted hover:border-border-hover",
+                "group relative flex aspect-square min-h-11 cursor-pointer items-center justify-center overflow-hidden rounded-[4px] border text-[0.875rem] font-bold tabular-nums transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+                isActive
+                  ? "border-brand bg-brand text-white shadow-[0_6px_18px_-6px_rgba(229,9,20,0.75)]"
+                  : isLastWatched
+                    ? "border-success/65 bg-surface-elevated text-text hover:border-success"
+                    : canWatch
+                      ? isCompleted
+                        ? "border-border/60 bg-surface-elevated/35 text-text-muted hover:border-border-hover hover:text-text"
+                        : "border-border/80 bg-surface-elevated/75 text-text hover:border-border-hover hover:bg-surface-elevated"
+                      : "border-border/60 bg-surface text-text-muted hover:border-brand/40 hover:text-text",
               ].join(" ");
 
-              const lastWatchedLabel = t("watchEpisodeLastWatched");
+              const ariaLabel = isLastWatched
+                ? `${t("watchEpisodeLabel")} ${epNum}, ${t("watchEpisodeLastWatched")}`
+                : `${t("watchEpisodeLabel")} ${epNum}`;
 
               const inner = (
                 <>
-                  {!canWatch ? (
-                    <Lock
-                      size={11}
-                      className="absolute right-1 top-1 text-brand"
+                  {isLastWatched ? (
+                    <span
+                      className={[
+                        "absolute top-1.5 h-1.5 w-1.5 rounded-full",
+                        isActive
+                          ? "bg-success ring-1 ring-white/90"
+                          : "bg-success",
+                        !canWatch || isActive ? "left-1.5" : "right-1.5",
+                      ].join(" ")}
                       aria-hidden
                     />
                   ) : null}
-                  {isLastWatched ? (
-                    <span
-                      className="absolute inset-x-0 top-0 z-[1] truncate rounded-t-[5px] bg-success px-1 py-0.5 text-center text-[9px] font-bold leading-tight text-white shadow-sm"
-                      title={lastWatchedLabel}
-                    >
-                      {isActive ? t("watchEpisodeContinue") : t("watchEpisodeLastWatchedShort")}
-                    </span>
+
+                  {!canWatch ? (
+                    <Lock
+                      size={10}
+                      className={[
+                        "absolute right-1.5 top-1.5 transition-colors",
+                        isActive
+                          ? "text-white/85"
+                          : "text-text-disabled group-hover:text-brand",
+                      ].join(" ")}
+                      aria-hidden
+                    />
                   ) : null}
-                  <span className={isLastWatched ? "mt-2" : undefined}>{epNum}</span>
+
+                  <span>{epNum}</span>
+
                   {watchedFraction > 0 ? (
                     <span
-                      className="absolute inset-x-1 bottom-1 h-1 overflow-hidden rounded-full bg-black/25"
+                      className={[
+                        "absolute inset-x-0 bottom-0 h-[3px]",
+                        isActive ? "bg-black/25" : "bg-border/80",
+                      ].join(" ")}
                       aria-hidden
                     >
                       <span
-                        className="block h-full rounded-full bg-success"
-                        style={{ width: `${Math.round(watchedFraction * 100)}%` }}
+                        className="block h-full bg-success"
+                        style={{ width: `${Math.min(100, Math.round(watchedFraction * 100))}%` }}
                       />
                     </span>
                   ) : isActive ? (
                     <span
-                      className="absolute bottom-1.5 flex gap-0.5"
+                      className="absolute bottom-1.5 h-[2.5px] w-3.5 rounded-full bg-white/85"
                       aria-hidden
-                    >
-                      <span className="h-2 w-0.5 rounded-full bg-white/90" />
-                      <span className="h-3 w-0.5 rounded-full bg-white/90" />
-                      <span className="h-1.5 w-0.5 rounded-full bg-white/90" />
-                    </span>
+                    />
                   ) : null}
                 </>
               );
@@ -192,13 +300,12 @@ export function WatchSeriesEpisodes({
                 return (
                   <Link
                     key={ep.id}
+                    data-active-ep={isActive ? "1" : undefined}
                     href={`/watch/series/${seriesSlug}/${activeSeason}/${epNum}`}
                     onMouseEnter={onEpisodeHover ? () => onEpisodeHover(ep.id) : undefined}
                     onFocus={onEpisodeHover ? () => onEpisodeHover(ep.id) : undefined}
-                    aria-current={isActive ? "true" : undefined}
-                    aria-label={
-                      isLastWatched ? `${t("watchEpisodeLabel")} ${epNum}, ${lastWatchedLabel}` : undefined
-                    }
+                    aria-current={isActive ? "page" : undefined}
+                    aria-label={ariaLabel}
                     className={cellClass}
                   >
                     {inner}
@@ -209,11 +316,10 @@ export function WatchSeriesEpisodes({
               return (
                 <button
                   key={ep.id}
+                  data-active-ep={isActive ? "1" : undefined}
                   type="button"
-                  onClick={() => handleLockedEpisodeClick(epNum)}
-                  aria-label={
-                    isLastWatched ? `${t("watchEpisodeLabel")} ${epNum}, ${lastWatchedLabel}` : undefined
-                  }
+                  onClick={() => setCheckoutEpisode(epNum)}
+                  aria-label={ariaLabel}
                   className={cellClass}
                 >
                   {inner}
@@ -221,13 +327,14 @@ export function WatchSeriesEpisodes({
               );
             })}
           </div>
-          {hasAnyTrackedProgress ? (
-            <p className="mt-3 flex items-center gap-1.5 text-[10px] font-medium text-text-muted">
-              <span className="h-2 w-2 shrink-0 rounded-sm border-2 border-success bg-surface-elevated" aria-hidden />
-              {t("watchEpisodeLastWatched")}
+
+          {hasLastWatchedInCurrentSeason ? (
+            <p className="mt-3.5 flex items-center gap-2 border-t border-border/60 pt-2.5 text-[0.6875rem] font-medium text-text-muted">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-success" aria-hidden />
+              <span>{t("watchEpisodeLastWatched")}</span>
             </p>
           ) : !loggedIn ? (
-            <p className="mt-3 text-[10px] font-medium text-text-muted">
+            <p className="mt-3.5 border-t border-border/60 pt-2.5 text-[0.6875rem] leading-relaxed text-text-muted">
               {t("watchEpisodeProgressSignIn")}
             </p>
           ) : null}

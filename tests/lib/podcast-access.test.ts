@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formatPodcastClock, podcastHeadline, podcastLockReason } from "@/lib/podcast-access";
+import {
+  formatPodcastClock,
+  podcastHeadline,
+  podcastListenHref,
+  podcastLockReason,
+} from "@/lib/podcast-access";
 
 const viewer = { isFree: false, loggedIn: false, hasSubscription: false, isAdmin: false };
 
@@ -67,5 +72,12 @@ describe("formatPodcastClock", () => {
     expect(formatPodcastClock(-4)).toBe("0:00");
     expect(formatPodcastClock(Number.NaN)).toBe("0:00");
     expect(formatPodcastClock(Number.POSITIVE_INFINITY)).toBe("0:00");
+  });
+});
+
+describe("podcastListenHref", () => {
+  it("builds an encoded episode listen route", () => {
+    expect(podcastListenHref("ep-1")).toBe("/podcasts/ep-1");
+    expect(podcastListenHref("ep 1")).toBe("/podcasts/ep%201");
   });
 });

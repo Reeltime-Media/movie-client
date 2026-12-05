@@ -19,6 +19,10 @@ export function podcastLockReason(viewer: PodcastViewer): PodcastLockReason | nu
   return viewer.hasSubscription ? null : "subscribe";
 }
 
+export function podcastListenHref(slug: string): string {
+  return `/podcasts/${encodeURIComponent(slug)}`;
+}
+
 /**
  * The title without the Khmer name it already contains: imported episodes are
  * titled "Domnak Akum EP65 — <Khmer>", which would show the Khmer name twice.

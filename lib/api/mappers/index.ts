@@ -1,1 +1,1 @@
-export { movieToPoster, seriesToPoster } from "./to-poster";
+export { movieToPoster, podcastToPoster, seriesToPoster } from "./to-poster";

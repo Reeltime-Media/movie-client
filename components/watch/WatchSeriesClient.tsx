@@ -147,7 +147,7 @@ export function WatchSeriesClient({
       lastWatchedEpisodeId={lastWatchedEpisodeId}
       episodeWatchProgress={episodeWatchProgress}
       loggedIn={loggedIn}
-      className="w-full lg:w-[280px] xl:w-[300px] lg:shrink-0"
+      className="w-full lg:w-[304px] xl:w-[324px] lg:shrink-0"
     />
   ) : null;
 

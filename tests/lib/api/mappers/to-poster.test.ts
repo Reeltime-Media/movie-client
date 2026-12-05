@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { movieToPoster, seriesToPoster } from "@/lib/api/mappers";
+import { movieToPoster, podcastToPoster, seriesToPoster } from "@/lib/api/mappers";
 import type { ContentListItemRead, SeriesRead } from "@/lib/api/types";
 
 const paidMovie = (over: Partial<ContentListItemRead> = {}): ContentListItemRead => ({
@@ -89,5 +89,59 @@ describe("seriesToPoster", () => {
   it("keeps View series when there are no free episodes", () => {
     const poster = seriesToPoster(series({ free_episode_count: 0 }), 0);
     expect(poster.watchLabel).toBe("View series");
+  });
+});
+
+describe("podcastToPoster", () => {
+  const podcast = (over: Partial<ContentListItemRead> = {}): ContentListItemRead => ({
+    id: "pod-1",
+    type: "podcast",
+    slug: "domnak-akum-ep65",
+    title: "Domnak Akum EP65 — ភូមាហែកគុក",
+    title_km: "ភូមាហែកគុក",
+    description: null,
+    genres: ["Horror"],
+    poster_key: null,
+    banner_key: null,
+    price_usd: null,
+    rating: null,
+    runtime: "38m",
+    release_year: 2026,
+    is_free: false,
+    updated_at: "",
+    ...over,
+  });
+
+  it("splits Khmer headline and English episode eyebrow without duplication", () => {
+    const poster = podcastToPoster(podcast(), 0, { isEntitled: false });
+    expect(poster.titleKm).toBe("ភូមាហែកគុក");
+    expect(poster.titleBelow).toBe("Domnak Akum EP65");
+    expect(poster.metaText).toBe("38m · 2026");
+    expect(poster.locked).toBe(true);
+    expect(poster.watchHref).toBeUndefined();
+    expect(poster.badge).toEqual({ kind: "none" });
+  });
+
+  it("marks free podcasts with FREE badge, unlocked, and linking to listen page", () => {
+    const poster = podcastToPoster(podcast({ is_free: true, title: "ភូមាហែកគុក" }), 0, {
+      isEntitled: false,
+    });
+    expect(poster.badge).toEqual({ kind: "free", label: "FREE" });
+    expect(poster.locked).toBe(false);
+    expect(poster.watchHref).toBe("/podcasts/domnak-akum-ep65");
+    expect(poster.titleKm).toBeNull();
+    expect(poster.titleBelow).toBe("ភូមាហែកគុក");
+  });
+
+  it("marks paid podcasts as unlocked, subscribed, and linking to listen page for entitled listeners", () => {
+    const poster = podcastToPoster(podcast({ title_km: null, title: "Episode 1" }), 0, {
+      isEntitled: true,
+      subscribedLabel: "Subscribed",
+    });
+    expect(poster.locked).toBe(false);
+    expect(poster.watchHref).toBe("/podcasts/domnak-akum-ep65");
+    expect(poster.entitlement).toEqual({ kind: "subscribed", value: "Subscribed" });
+    expect(poster.titleKm).toBeNull();
+    expect(poster.titleBelow).toBe("Episode 1");
   });
 });

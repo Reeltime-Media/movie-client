@@ -32,10 +32,18 @@ export type PosterCardProps = {
   watchHref?: string;
   watchLabel?: string;
   year?: number | null;
+  /** Optional metadata text below the title (e.g. runtime · year for podcasts). */
+  metaText?: string | null;
   /** e.g. "8.5" — shown with a star icon under the title. */
   rating?: string | null;
   /** Click flips the card to a Buy / View-trailer back face (movie cards). */
   flipActions?: boolean;
   /** YouTube trailer for the back face's "View trailer" popup. */
   trailerUrl?: string | null;
+  /** Action card mode (e.g. locked podcasts): renders a button instead of a link. */
+  onSelect?: () => void;
+  /** Shows a lock indicator in the top-right corner when plan-gated. */
+  locked?: boolean;
+  /** Optional fallback icon inside the poster when no imageSrc is available. */
+  fallbackIcon?: "mic";
 };

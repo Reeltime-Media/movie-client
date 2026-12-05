@@ -44,6 +44,7 @@ export type CatalogRegionCode = keyof typeof CATALOG_REGIONS;
 
 export type CatalogSearchable = {
   title: string;
+  title_km?: string | null;
   description?: string | null;
   genres: string[];
 };
@@ -56,6 +57,7 @@ export function matchesSearch(item: CatalogSearchable, query: string): boolean {
   const q = normalizeSearchQuery(query);
   if (!q) return true;
   if (item.title.toLowerCase().includes(q)) return true;
+  if (item.title_km?.toLowerCase().includes(q)) return true;
   if (item.description?.toLowerCase().includes(q)) return true;
   if (item.genres.some((g) => g.toLowerCase().includes(q))) return true;
   return false;

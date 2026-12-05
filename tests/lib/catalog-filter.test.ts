@@ -33,8 +33,9 @@ describe("matchesSearch", () => {
     expect(matchesSearch(item(), "   ")).toBe(true);
   });
 
-  it("matches title case-insensitively", () => {
+  it("matches title and Khmer title case-insensitively", () => {
     expect(matchesSearch(item(), "last DRIVE")).toBe(true);
+    expect(matchesSearch(item({ title_km: "ភូមាហែកគុក" }), "ភូមា")).toBe(true);
   });
 
   it("matches description and genres", () => {
