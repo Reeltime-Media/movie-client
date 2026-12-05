@@ -68,7 +68,7 @@ export function TvPageSkeleton() {
         <div className="mb-4 h-5 w-32 animate-pulse rounded bg-surface-elevated" />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
           {Array.from({ length: 10 }).map((_, i) => (
-            <div key={i} className="aspect-video animate-pulse rounded-md bg-surface-elevated" />
+            <div key={i} className="aspect-video animate-pulse bg-surface-elevated" />
           ))}
         </div>
       </div>

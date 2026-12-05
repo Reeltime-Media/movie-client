@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 
 const overlayVertical =
@@ -50,10 +51,15 @@ export function CinematicDecor({
       role="img"
       aria-label={imageDescription}
     >
-      <div
+      <Image
+        src={imageSrc}
+        alt=""
+        fill
+        sizes="100vw"
+        loading="eager"
+        fetchPriority="high"
         aria-hidden
-        className="pointer-events-none absolute inset-0 scale-105 bg-cover bg-center"
-        style={{ backgroundImage: `url('${imageSrc}')` }}
+        className="pointer-events-none scale-105 object-cover object-center"
       />
       {showBrandGlow ? (
         <div

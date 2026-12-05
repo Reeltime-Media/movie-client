@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
 import { ShortMoviesView } from "@/components/catalog/ShortMoviesView";
 import { listSeries } from "@/lib/api/series";
 import { swallow } from "@/lib/log";
+
+export const metadata: Metadata = {
+  title: "Short Movies",
+  description: "Watch short films and quick vertical series on Reeltime Media.",
+};
 
 // Public catalog is cached/revalidated on the server (ISR), same as /series.
 export const revalidate = 60;

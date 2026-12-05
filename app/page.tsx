@@ -8,10 +8,13 @@ import {
   listPromotionBanners,
 } from "@/lib/api/catalog";
 import { listMoviesPage } from "@/lib/api/movies";
+import { getCatalogPricing } from "@/lib/api/payments";
 import { listSeriesPage } from "@/lib/api/series";
+import { listSubscriptionPlans } from "@/lib/api/subscriptions";
 import { listTvChannels } from "@/lib/api/tv";
 import { movieToPoster } from "@/lib/api/mappers";
 import { swallow } from "@/lib/log";
+import { findPlanTier, formatUsdAmount } from "@/lib/pricing-tiers";
 
 /** Enough movies for trending + genre rails without draining the full catalog. */
 const HOME_MOVIE_LIMIT = 60;
@@ -34,6 +37,8 @@ export default async function Home() {
     tvChannels,
     genreRails,
     homeSections,
+    subscriptionPlans,
+    catalogPricing,
   ] = await Promise.all([
     listMoviesPage(undefined, HOME_MOVIE_LIMIT).catch(swallow("home: load movies", [])),
     listSeriesPage(undefined, HOME_SERIES_LIMIT).catch(swallow("home: load series", [])),
@@ -44,7 +49,21 @@ export default async function Home() {
     listTvChannels().catch(swallow("home: load tv channels", [])),
     listGenreRails().catch(swallow("home: load genre rails", [])),
     listHomeSections().catch(swallow("home: load home sections", null)),
+    listSubscriptionPlans().catch(swallow("home: load plans", [])),
+    getCatalogPricing().catch(swallow("home: load catalog pricing", null)),
   ]);
+
+  const initialTierPrices: Record<string, string> = {};
+  if (catalogPricing) {
+    const unlock = formatUsdAmount(catalogPricing.series_unlock_usd);
+    if (unlock) initialTierPrices.mini = unlock;
+  }
+  for (const plan of subscriptionPlans) {
+    const tier = findPlanTier(plan.code);
+    if (!tier) continue;
+    const amount = formatUsdAmount(plan.price_usd);
+    if (amount) initialTierPrices[tier.key] = amount;
+  }
 
   const homeTvChannels = [...tvChannels]
     .sort((a, b) => Number(b.status === "live") - Number(a.status === "live"))
@@ -80,6 +99,7 @@ export default async function Home() {
       heroFeatured={heroFeatured}
       genreRails={genreRails}
       homeSections={homeSections}
+      initialTierPrices={initialTierPrices}
     />
   );
 }

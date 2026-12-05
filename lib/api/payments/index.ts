@@ -1,4 +1,4 @@
-import { apiFetch } from "../core/client";
+import { apiFetch, catalogCache } from "../core/client";
 
 export interface PaymentIntentRead {
   intent_id: string;
@@ -54,7 +54,7 @@ export interface PaypalCheckoutOptions {
 
 /** Flat catalog amounts charged by checkout — keep UI in sync with the API. */
 export function getCatalogPricing(): Promise<CatalogPricingRead> {
-  return apiFetch<CatalogPricingRead>("/payments/pricing");
+  return apiFetch<CatalogPricingRead>("/payments/pricing", catalogCache);
 }
 
 /** Inline Bakong KHQR checkout — no redirect. Poll getPaymentIntent(intent_id)

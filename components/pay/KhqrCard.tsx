@@ -85,7 +85,7 @@ export function KhqrCard({
             height={40}
             style={{ height: 28, width: "auto", marginTop: -10 }}
             unoptimized
-            priority
+            loading="eager"
           />
         </div>
       </div>

@@ -54,11 +54,6 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Content-Type", value: "application/json" }],
       },
       {
-        // Build-hashed — safe to cache forever.
-        source: "/_next/static/:path*",
-        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
-      },
-      {
         // /public media (logo, sample images/video, payment badge) — filenames
         // aren't hashed, so keep a shorter cache with revalidation.
         source: "/:path*.(svg|jpg|jpeg|png|webp|avif|gif|ico|woff|woff2|ttf|mp4|webm)",

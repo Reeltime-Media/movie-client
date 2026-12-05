@@ -1,4 +1,4 @@
-import { apiFetch } from "../core/client";
+import { apiFetch, catalogCache } from "../core/client";
 import { clientCached, CLIENT_CATALOG_TTL_MS, invalidateClientCache } from "../core/client-cache";
 import type { SubscriptionPlanRead, SubscriptionRead } from "../types";
 
@@ -15,7 +15,7 @@ export function listMySubscriptions(): Promise<SubscriptionRead[]> {
  * price/code a checkout should actually charge. Public, no auth required. */
 export function listSubscriptionPlans(): Promise<SubscriptionPlanRead[]> {
   return clientCached(SUBSCRIPTION_PLANS_CACHE_KEY, CLIENT_CATALOG_TTL_MS, () =>
-    apiFetch<SubscriptionPlanRead[]>("/subscriptions/plans"),
+    apiFetch<SubscriptionPlanRead[]>("/subscriptions/plans", catalogCache),
   );
 }
 

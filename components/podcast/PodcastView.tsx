@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, Lock, Mic } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { CSSProperties } from "react";
@@ -232,14 +233,17 @@ export function PodcastView({ podcasts, loadError = false }: PodcastViewProps) {
   return (
     <PageShell fullWidth>
       {/* Hero header — horror podcast atmosphere */}
-      <div
-        className="relative rt-full-bleed shrink-0 overflow-hidden border-b border-border min-h-36 sm:min-h-48 md:min-h-60"
-        style={{
-          backgroundImage: "url('/asset/podcast-hero.jpg?v=2')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-        }}
-      >
+      <div className="relative rt-full-bleed shrink-0 overflow-hidden border-b border-border min-h-36 sm:min-h-48 md:min-h-60">
+        <Image
+          src="/asset/podcast-hero.jpg"
+          alt=""
+          fill
+          sizes="100vw"
+          loading="eager"
+          fetchPriority="high"
+          className="pointer-events-none object-cover object-center"
+          aria-hidden
+        />
         <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-black/80 via-black/45 to-black/20" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-black/75 via-black/30 to-transparent" />
         <div className="relative z-1 flex min-h-[inherit] flex-col justify-end px-4 py-5 sm:px-6 sm:py-7 md:px-8 md:pb-10">

@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PodcastPageSkeleton } from "@/components/layout/skeletons/PageSkeletons";
 import { PodcastView } from "@/components/podcast/PodcastView";
 import { listPodcasts } from "@/lib/api/podcasts";
+
+export const metadata: Metadata = {
+  title: "Podcasts",
+  description: "Listen to horror stories and original audio podcasts on Reeltime Media.",
+};
 
 // Always fresh: new episodes are added in the admin at any time, and a
 // prerendered copy would otherwise be served until the next build.

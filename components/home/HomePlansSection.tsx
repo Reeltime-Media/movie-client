@@ -18,11 +18,19 @@ import {
 
 const MINI_TIER_KEY = "mini";
 
-export function HomePlansSection() {
+export function HomePlansSection({
+  initialTierPrices,
+}: {
+  initialTierPrices?: Record<string, string>;
+} = {}) {
   const { t } = useI18n();
-  const [tierPrices, setTierPrices] = useState<Record<string, string>>({});
+  const hasServerPrices = Boolean(initialTierPrices && Object.keys(initialTierPrices).length > 0);
+  const [tierPrices, setTierPrices] = useState<Record<string, string>>(
+    () => initialTierPrices ?? {},
+  );
 
   useEffect(() => {
+    if (hasServerPrices) return;
     let cancelled = false;
     Promise.all([
       listSubscriptionPlans().catch(swallow("home plans: load plans", [])),
@@ -45,7 +53,7 @@ export function HomePlansSection() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [hasServerPrices]);
 
   const plans = useMemo(() => {
     const all = [...UNLOCK_TIERS, ...SUBSCRIPTION_TIERS];

@@ -1,9 +1,10 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import Image from "next/image";
 import type { CSSProperties } from "react";
 import { useEffect, useMemo, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CdnImage } from "@/components/ui/CdnImage";
 import { GenreFilterSelect } from "@/components/catalog/GenreFilterSelect";
 import { PageSearchBar } from "@/components/catalog/PageSearchBar";
@@ -37,12 +38,6 @@ const ALL_GENRES = "";
 
 type MoviesViewProps = {
   movies: ContentListItemRead[];
-  /** Raw genre label from ?genre= (e.g. "Action"), or empty for all. */
-  initialGenreLabel?: string;
-  /** Show only free movies (?free=1, e.g. from the nav dropdown). */
-  initialFree?: boolean;
-  /** Region code from ?region= (e.g. "CH" from the nav dropdown), or empty for all. */
-  region?: string;
   /** True when the server failed to load the catalog (not a successful empty list). */
   loadError?: boolean;
 };
@@ -102,14 +97,15 @@ function Top10Sidebar({ posters }: { posters: PosterCardProps[] }) {
 
 export function MoviesView({
   movies,
-  initialGenreLabel = ALL_GENRES,
-  initialFree = false,
-  region = "",
   loadError = false,
 }: MoviesViewProps) {
   const { t } = useI18n();
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const initialGenreLabel = searchParams.get("genre")?.trim() ?? ALL_GENRES;
+  const initialFree = searchParams.get("free") === "1";
+  const region = searchParams.get("region")?.trim() ?? "";
   const { loggedIn } = useAuth();
   const { user } = useUser();
   const isAdmin = isAdminUser(user);
@@ -230,14 +226,17 @@ export function MoviesView({
 
   return (
     <PageShell fullWidth>
-      <div
-        className="relative rt-full-bleed shrink-0 overflow-hidden border-b border-border min-h-36 sm:min-h-48 md:min-h-60"
-        style={{
-          backgroundImage: "url('/asset/movies-hero.jpg?v=2')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-        }}
-      >
+      <div className="relative rt-full-bleed shrink-0 overflow-hidden border-b border-border min-h-36 sm:min-h-48 md:min-h-60">
+        <Image
+          src="/asset/movies-hero.jpg"
+          alt=""
+          fill
+          sizes="100vw"
+          loading="eager"
+          fetchPriority="high"
+          className="pointer-events-none object-cover object-center"
+          aria-hidden
+        />
         <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-black/80 via-black/35 to-transparent" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-black/70 to-transparent" />
         <div className="relative z-1 flex min-h-[inherit] flex-col justify-end px-4 py-5 sm:px-6 sm:py-7 md:px-8 md:pb-10">

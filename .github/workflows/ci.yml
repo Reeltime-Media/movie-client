@@ -7,16 +7,29 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
+
+      - name: Restore Next.js build cache
+        uses: actions/cache@v6
+        with:
+          path: .next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('**/*.ts', '**/*.tsx', '**/*.css', 'next.config.ts') }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+            nextjs-${{ runner.os }}-
 
       - name: Install dependencies
         run: npm ci
@@ -50,17 +63,31 @@ jobs:
       NEXT_PUBLIC_R2_PUBLIC_URL: https://cdn.reeltime.fun
       NEXT_PUBLIC_GOOGLE_CLIENT_ID: 377818572638-0pcok515390da7qdun9b7644irmg9akm.apps.googleusercontent.com
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
 
       - name: Build image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: |
+            movie-client:latest
+            movie-client:${{ github.sha }}
+          build-args: |
+            NEXT_PUBLIC_API_URL=${{ env.NEXT_PUBLIC_API_URL }}
+            NEXT_PUBLIC_APP_URL=${{ env.NEXT_PUBLIC_APP_URL }}
+            NEXT_PUBLIC_R2_PUBLIC_URL=${{ env.NEXT_PUBLIC_R2_PUBLIC_URL }}
+            NEXT_PUBLIC_GOOGLE_CLIENT_ID=${{ env.NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
+            API_PROXY_TARGET=${{ env.NEXT_PUBLIC_API_URL }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Export image archive
         run: |
-          docker build \
-            --build-arg NEXT_PUBLIC_API_URL \
-            --build-arg NEXT_PUBLIC_APP_URL \
-            --build-arg NEXT_PUBLIC_R2_PUBLIC_URL \
-            --build-arg NEXT_PUBLIC_GOOGLE_CLIENT_ID \
-            --build-arg API_PROXY_TARGET="$NEXT_PUBLIC_API_URL" \
-            -t movie-client:latest -t "movie-client:${GITHUB_SHA::7}" .
+          docker tag "movie-client:${GITHUB_SHA}" "movie-client:${GITHUB_SHA::7}"
           docker save movie-client:latest "movie-client:${GITHUB_SHA::7}" | gzip > movie-client.tar.gz
 
       - name: Copy image to GCE

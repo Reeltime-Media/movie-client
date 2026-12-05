@@ -2,6 +2,7 @@
 
 import { GoogleLogin, type CredentialResponse } from "@react-oauth/google";
 import { useState } from "react";
+import { GoogleAuthProvider } from "@/components/providers/GoogleAuthProvider";
 import { loginWithGoogle } from "@/lib/api/auth";
 
 const googleIcon = (
@@ -89,15 +90,17 @@ export function GoogleSignInButton({
           disabled || busy ? "pointer-events-none" : "",
         ].join(" ")}
       >
-        <GoogleLogin
-          theme="outline"
-          size="large"
-          shape="rectangular"
-          text="continue_with"
-          width="400"
-          onSuccess={handleGoogleSuccess}
-          onError={() => onError("Google sign-in was cancelled or failed.")}
-        />
+        <GoogleAuthProvider>
+          <GoogleLogin
+            theme="outline"
+            size="large"
+            shape="rectangular"
+            text="continue_with"
+            width="400"
+            onSuccess={handleGoogleSuccess}
+            onError={() => onError("Google sign-in was cancelled or failed.")}
+          />
+        </GoogleAuthProvider>
       </div>
     </div>
   );

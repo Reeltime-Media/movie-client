@@ -184,7 +184,8 @@ export function ShortMoviesView({ seriesList }: ShortMoviesViewProps) {
         imageSrc={marketingImages.filmProjector}
         imageDescription="Vintage film projector in a dark theater"
         showBrandGlow
-        minHeightClass="min-h-[200px] sm:min-h-[240px]"
+        minHeightClass="min-h-36 sm:min-h-48 md:min-h-60"
+        contentPaddingClass="px-4 py-5 sm:px-6 sm:py-7 md:px-8 md:pb-10"
         viewportBleed
       >
         <div className="max-w-2xl">

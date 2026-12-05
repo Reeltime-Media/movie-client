@@ -4,7 +4,7 @@ import { TERMS_OF_SERVICE } from "@/lib/legal/terms-of-service";
 import { TERMS_OF_SERVICE_KM } from "@/lib/legal/terms-of-service.km";
 
 export const metadata: Metadata = {
-  title: "Terms of Service — Reeltime Media",
+  title: "Terms of Service",
   description: "The terms that govern your use of Reeltime.",
 };
 

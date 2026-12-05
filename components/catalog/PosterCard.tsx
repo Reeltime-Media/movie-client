@@ -1,18 +1,26 @@
 "use client";
-"use no memo";
 
 import { Lock, Mic, Play, Star, X } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { MovieCheckoutModal } from "@/components/pay/CheckoutModals";
 import { CdnImage } from "@/components/ui/CdnImage";
-import { TrailerEmbed } from "@/components/shared/TrailerEmbed";
 import { useI18n } from "@/components/providers/LocaleProvider";
 import { isMoviePayHref, movieSlugFromPayHref } from "@/lib/movie-routes";
 import { warmQrCodeModule } from "@/lib/pay/khqr-image";
 import { youtubeEmbedUrl } from "@/lib/youtube";
 import type { PosterCardProps } from "@/types/poster-card";
+
+const MovieCheckoutModal = dynamic(
+  () => import("@/components/pay/CheckoutModals").then((m) => m.MovieCheckoutModal),
+  { ssr: false },
+);
+
+const TrailerEmbed = dynamic(
+  () => import("@/components/shared/TrailerEmbed").then((m) => m.TrailerEmbed),
+  { ssr: false },
+);
 
 export type { PosterCardProps } from "@/types/poster-card";
 
@@ -32,25 +40,33 @@ function cardAriaLabel(
   return `${km ? `${km} · ` : ""}${titleBelow}${year ? ` (${year})` : ""}`;
 }
 
-/** Only one flip card open at a time across the whole page. */
+/** Only one flip card open at a time across the whole page (per-card O(1) notifications). */
 let activeFlipId: string | null = null;
-const flipListeners = new Set<() => void>();
+const flipListeners = new Map<string, Set<() => void>>();
 
-function subscribeActiveFlip(listener: () => void): () => void {
-  flipListeners.add(listener);
+function subscribeCardFlip(id: string, listener: () => void): () => void {
+  let set = flipListeners.get(id);
+  if (!set) {
+    set = new Set();
+    flipListeners.set(id, set);
+  }
+  set.add(listener);
   return () => {
-    flipListeners.delete(listener);
+    set.delete(listener);
+    if (set.size === 0) flipListeners.delete(id);
   };
 }
 
-function getActiveFlipId(): string | null {
-  return activeFlipId;
-}
-
-function setActiveFlipId(id: string | null): void {
-  if (activeFlipId === id) return;
-  activeFlipId = id;
-  for (const listener of flipListeners) listener();
+function setActiveFlipId(nextId: string | null): void {
+  if (activeFlipId === nextId) return;
+  const prevId = activeFlipId;
+  activeFlipId = nextId;
+  if (prevId) {
+    for (const listener of flipListeners.get(prevId) ?? []) listener();
+  }
+  if (nextId) {
+    for (const listener of flipListeners.get(nextId) ?? []) listener();
+  }
 }
 
 /** Poster artwork + badges — shared by the flat card and the flip card front. */
@@ -84,7 +100,6 @@ function PosterFace({
           fill
           sizes="(min-width: 1024px) 220px, (min-width: 640px) 200px, 42vw"
           className="object-cover object-[center_20%]"
-          priority={imagePriority}
           loading={imagePriority ? "eager" : "lazy"}
         />
       ) : fallbackIcon === "mic" ? (
@@ -307,12 +322,15 @@ function FlipPosterCard(props: PosterCardProps) {
   } = props;
   const { t } = useI18n();
   const flipId = contentId ?? watchHref ?? titleBelow;
-  const activeId = useSyncExternalStore(
-    subscribeActiveFlip,
-    getActiveFlipId,
-    () => null,
+  const subscribe = useCallback(
+    (listener: () => void) => subscribeCardFlip(flipId, listener),
+    [flipId],
   );
-  const flipped = activeId === flipId;
+  const flipped = useSyncExternalStore(
+    subscribe,
+    () => activeFlipId === flipId,
+    () => false,
+  );
   const [trailerOpen, setTrailerOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const isComingSoon = badge.kind === "soon";
@@ -330,7 +348,10 @@ function FlipPosterCard(props: PosterCardProps) {
   const priceLabel = entitlement?.kind === "price" ? entitlement.value : undefined;
 
   useEffect(() => {
-    if (flipped && needsCheckout) void warmQrCodeModule();
+    if (flipped && needsCheckout) {
+      void warmQrCodeModule();
+      void import("@/components/pay/CheckoutModals");
+    }
   }, [flipped, needsCheckout]);
 
   return (

@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { TvPageSkeleton } from "@/components/layout/skeletons/PageSkeletons";
 import { TvView } from "@/components/tv/TvView";
 import { listTvChannels } from "@/lib/api/tv";
 import { swallow } from "@/lib/log";
+
+export const metadata: Metadata = {
+  title: "Live TV",
+  description: "Stream live Cambodian TV channels on Reeltime Media.",
+};
 
 // Not cached/ISR like the movie/series catalog — channel `status` (live vs
 // offline) needs to stay fresh on every load. Without an explicit dynamic

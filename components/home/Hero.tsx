@@ -144,9 +144,10 @@ export function Hero({
                 src={s.bannerSrc}
                 alt=""
                 fill
-                priority={i === 0}
+                loading={i === 0 ? "eager" : "lazy"}
+                fetchPriority={i === 0 ? "high" : "low"}
                 sizes="100vw"
-                quality={90}
+                quality={88}
                 className="object-cover object-center"
               />
             ) : (

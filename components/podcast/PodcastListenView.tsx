@@ -160,7 +160,8 @@ export function PodcastListenView({
                   fill
                   sizes="(min-width: 768px) 192px, 176px"
                   className="object-cover"
-                  priority
+                  loading="eager"
+                  fetchPriority="high"
                 />
               ) : (
                 <div className="absolute inset-0 grid place-items-center text-text-muted" aria-hidden>

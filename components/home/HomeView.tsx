@@ -47,6 +47,8 @@ type HomeViewProps = {
   genreRails?: GenreRailRead[];
   /** When present, home layout is driven by the page builder. */
   homeSections?: HomeSectionPublic[] | null;
+  /** Server-resolved plan prices (ISR) so home plan cards render without client flash. */
+  initialTierPrices?: Record<string, string>;
 };
 
 const RAIL_LIMIT = 12;
@@ -63,6 +65,7 @@ export function HomeView({
   heroFeatured,
   genreRails = [],
   homeSections = null,
+  initialTierPrices,
 }: HomeViewProps) {
   const { t } = useI18n();
   const { loggedIn } = useAuth();
@@ -216,6 +219,7 @@ export function HomeView({
           loggedIn={loggedIn}
           continuePosters={visibleContinuePosters}
           libraryPosters={libraryPosters}
+          initialTierPrices={initialTierPrices}
           isEntitled={(channel) =>
             channel.is_free || (loggedIn && hasSubscription) || isAdmin
           }
@@ -266,7 +270,7 @@ export function HomeView({
           </ScrollReveal>
 
           <ScrollReveal>
-            <HomePlansSection />
+            <HomePlansSection initialTierPrices={initialTierPrices} />
           </ScrollReveal>
 
           {initialComingSoon.length > 0 && (

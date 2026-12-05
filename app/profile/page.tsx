@@ -273,7 +273,7 @@ export default function ProfilePage() {
               className="cinematic-banner -mx-5 -my-4 h-[calc(100%+2rem)] space-y-3 rounded-b-md p-5"
               style={{
                 backgroundImage:
-                  "linear-gradient(180deg, rgba(10,10,10,0.35) 0%, rgba(10,10,10,0.55) 55%, rgba(10,10,10,0.8) 100%), url('/asset/cinema-seats.png')",
+                  "linear-gradient(180deg, rgba(10,10,10,0.35) 0%, rgba(10,10,10,0.55) 55%, rgba(10,10,10,0.8) 100%), url('/asset/cinema-seats.jpg')",
                 backgroundSize: "cover",
                 backgroundPosition: "center",
               }}
@@ -317,7 +317,7 @@ export default function ProfilePage() {
               className="cinematic-banner -mx-5 -my-4 h-[calc(100%+2rem)] space-y-4 rounded-b-md p-5"
               style={{
                 backgroundImage:
-                  "linear-gradient(180deg, rgba(10,10,10,0.35) 0%, rgba(10,10,10,0.55) 55%, rgba(10,10,10,0.8) 100%), url('/asset/cinema-seats.png')",
+                  "linear-gradient(180deg, rgba(10,10,10,0.35) 0%, rgba(10,10,10,0.55) 55%, rgba(10,10,10,0.8) 100%), url('/asset/cinema-seats.jpg')",
                 backgroundSize: "cover",
                 backgroundPosition: "center",
               }}

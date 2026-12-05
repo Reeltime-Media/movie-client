@@ -38,6 +38,7 @@ type HomeSectionsFeedProps = {
   loggedIn: boolean;
   continuePosters: PosterCardProps[];
   libraryPosters: PosterCardProps[];
+  initialTierPrices?: Record<string, string>;
   isEntitled: (channel: TvChannelRead) => boolean;
 };
 
@@ -60,6 +61,7 @@ export function HomeSectionsFeed({
   loggedIn,
   continuePosters,
   libraryPosters,
+  initialTierPrices,
   isEntitled,
 }: HomeSectionsFeedProps) {
   const { t } = useI18n();
@@ -213,7 +215,7 @@ export function HomeSectionsFeed({
     if (section.type === "plans") {
       nodes.push(
         <ScrollReveal key={section.id}>
-          <HomePlansSection />
+          <HomePlansSection initialTierPrices={initialTierPrices} />
         </ScrollReveal>,
       );
       continue;
